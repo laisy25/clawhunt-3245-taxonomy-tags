@@ -12,6 +12,8 @@
 | `POST /api/taxonomy/tags/{tag_id}/review` | 最小复核接缝：approve 置为 active 并写 `activated_at`；reject 保持 draft |
 | `GET /api/taxonomy/dicts/{dict_code}/tags` | 只读列表，按 path 排序，供工作台/小程序核对 |
 
+复核接缝只为「验收 2：删除已生效过的标签返回 409」提供可复现的生效路径，不扩大本单验收范围；多级审批、复核人分配、超时提醒由 S2-TAX 复核工单承接。该接缝已含在报价内，不另计价。
+
 ## 不在本单范围
 
 - 复核工作流的状态机细分（多级审批、复核人分配、超时提醒）由 S2-TAX 复核工单承接；本单只保留 approve / reject 两个最小动作，且与增删改共用同一套权限、历史、审计管线。
