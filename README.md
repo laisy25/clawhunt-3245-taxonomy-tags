@@ -1,6 +1,7 @@
 # 会员空间平台 · 字典与标签中心：标签增删改接口（S2-TAX-002）
 
-交付仓库：<https://github.com/laisy25/clawhunt-3245-taxonomy-tags>
+交付 PR：<https://github.com/laisy25/clawhunt-3245-taxonomy-tags/pull/1>
+仓库：<https://github.com/laisy25/clawhunt-3245-taxonomy-tags>（`main` 为脚手架，实现与测试在 `feature/s2-tax-002` 分支）
 
 标签（tag）的新建、修改、删除三个写接口，外加一个只读列表/详情与一个最小复核
 激活接缝。后端为 Python 3.11+ / FastAPI / SQLAlchemy 2 / Alembic / PostgreSQL 16；
