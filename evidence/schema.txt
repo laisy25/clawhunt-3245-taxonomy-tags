@@ -1,0 +1,97 @@
+== tables and columns ==
+
+[taxonomy_dict]
+  code               VARCHAR(64)                  nullable=False
+  name               VARCHAR(128)                 nullable=False
+  description        TEXT                         nullable=True
+  id                 UUID                         nullable=False
+  org_id             UUID                         nullable=False
+  site_id            UUID                         nullable=False
+  created_at         TIMESTAMP                    nullable=False default='now()'
+  created_by         UUID                         nullable=False
+  updated_at         TIMESTAMP                    nullable=False default='now()'
+  updated_by         UUID                         nullable=True
+  deleted_at         TIMESTAMP                    nullable=True
+  UNIQUE uq_taxonomy_dict_org_code: ['org_id', 'code']
+  INDEX ix_taxonomy_dict_org: ['org_id'] unique=False
+  INDEX uq_taxonomy_dict_org_code: ['org_id', 'code'] unique=True
+
+[taxonomy_tag]
+  dict_id            UUID                         nullable=False
+  parent_id          UUID                         nullable=True
+  code               VARCHAR(64)                  nullable=False
+  name               VARCHAR(128)                 nullable=False
+  definition         TEXT                         nullable=True
+  aliases            ARRAY                        nullable=False default="'{}'::text[]"
+  sort_order         INTEGER                      nullable=False default='0'
+  path               VARCHAR(512)                 nullable=False
+  level              INTEGER                      nullable=False
+  status             VARCHAR(16)                  nullable=False default="'draft'::character varying"
+  activated_at       TIMESTAMP                    nullable=True
+  reviewed_by        UUID                         nullable=True
+  reviewed_at        TIMESTAMP                    nullable=True
+  review_note        TEXT                         nullable=True
+  id                 UUID                         nullable=False
+  org_id             UUID                         nullable=False
+  site_id            UUID                         nullable=False
+  created_at         TIMESTAMP                    nullable=False default='now()'
+  created_by         UUID                         nullable=False
+  updated_at         TIMESTAMP                    nullable=False default='now()'
+  updated_by         UUID                         nullable=True
+  deleted_at         TIMESTAMP                    nullable=True
+  FK ['dict_id'] -> taxonomy_dict['id'] ondelete=RESTRICT
+  FK ['parent_id'] -> taxonomy_tag['id'] ondelete=RESTRICT
+  UNIQUE uq_taxonomy_tag_dict_code: ['dict_id', 'code']
+  INDEX ix_taxonomy_tag_dict_path: ['dict_id', 'path'] unique=False
+  INDEX ix_taxonomy_tag_org_dict_status: ['org_id', 'dict_id', 'status'] unique=False
+  INDEX ix_taxonomy_tag_parent: ['parent_id'] unique=False
+  INDEX uq_taxonomy_tag_dict_code: ['dict_id', 'code'] unique=True
+
+[taxonomy_tag_history]
+  tag_id             UUID                         nullable=False
+  action             VARCHAR(24)                  nullable=False
+  changed_fields     JSONB                        nullable=False default="'[]'::jsonb"
+  before             JSONB                        nullable=True
+  after              JSONB                        nullable=True
+  actor_id           UUID                         nullable=False
+  request_id         VARCHAR(64)                  nullable=True
+  occurred_at        TIMESTAMP                    nullable=False default='clock_timestamp()'
+  id                 UUID                         nullable=False
+  org_id             UUID                         nullable=False
+  site_id            UUID                         nullable=False
+  created_at         TIMESTAMP                    nullable=False default='now()'
+  created_by         UUID                         nullable=False
+  updated_at         TIMESTAMP                    nullable=False default='now()'
+  updated_by         UUID                         nullable=True
+  deleted_at         TIMESTAMP                    nullable=True
+  FK ['tag_id'] -> taxonomy_tag['id'] ondelete=RESTRICT
+  INDEX ix_taxonomy_tag_history_org: ['org_id', 'occurred_at'] unique=False
+  INDEX ix_taxonomy_tag_history_tag: ['tag_id', 'occurred_at'] unique=False
+
+[taxonomy_audit_log]
+  id                 UUID                         nullable=False
+  org_id             UUID                         nullable=False
+  site_id            UUID                         nullable=False
+  actor_id           UUID                         nullable=False
+  action             VARCHAR(64)                  nullable=False
+  resource_type      VARCHAR(32)                  nullable=False
+  resource_id        UUID                         nullable=True
+  payload            JSONB                        nullable=False default="'{}'::jsonb"
+  request_id         VARCHAR(64)                  nullable=True
+  occurred_at        TIMESTAMP                    nullable=False default='clock_timestamp()'
+  INDEX ix_taxonomy_audit_org_time: ['org_id', 'occurred_at'] unique=False
+  INDEX ix_taxonomy_audit_resource: ['resource_type', 'resource_id'] unique=False
+
+== check constraints ==
+  taxonomy_dict.ck_taxonomy_dict_code_not_blank: CHECK ((length(btrim((code)::text)) > 0))
+  taxonomy_tag.ck_taxonomy_tag_level_positive: CHECK ((level >= 1))
+  taxonomy_tag.ck_taxonomy_tag_path_rooted: CHECK (((path)::text ~~ '/%'::text))
+  taxonomy_tag.ck_taxonomy_tag_sort_order_range: CHECK (((sort_order >= '-10000'::integer) AND (sort_order <= 10000)))
+  taxonomy_tag.ck_taxonomy_tag_status: CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'active'::character varying, 'archived'::character varying])::text[])))
+  taxonomy_tag_history.ck_taxonomy_tag_history_action: CHECK (((action)::text = ANY ((ARRAY['created'::character varying, 'updated'::character varying, 'parent_changed'::character varying, 'path_cascaded'::character varying, 'deleted'::character varying, 'activated'::character varying, 'review_rejected'::character varying])::text[])))
+
+== grants for tax3245_app ==
+  taxonomy_audit_log: INSERT,SELECT
+  taxonomy_dict: DELETE,INSERT,SELECT,UPDATE
+  taxonomy_tag: DELETE,INSERT,SELECT,UPDATE
+  taxonomy_tag_history: INSERT,SELECT

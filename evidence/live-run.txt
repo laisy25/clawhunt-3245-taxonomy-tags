@@ -1,0 +1,14 @@
+GET /healthz -> 200
+POST 新建根标签 -> 201 /demo_industry/manufacturing level=1
+POST 新建子标签 -> 201 /demo_industry/manufacturing/auto level=2
+POST 新建孙标签 -> 201 /demo_industry/manufacturing/auto/battery level=3
+PATCH 改上级 -> 200 本节点 /demo_industry/services/auto level=2；子标签 /demo_industry/services/auto/battery level=3
+PATCH 制造环（父=自己的后代）-> 422 tag_parent_cycle
+POST 复核生效 -> 200 status=active
+DELETE 已生效标签 -> 409 tag_already_activated
+DELETE 未生效草稿 -> 204
+POST 普通成员写 -> 403 taxonomy_write_forbidden
+POST 无身份头 -> 401
+并发两次 POST 同一 code -> [201, 409]（字典行锁串行化）
+GET 历史 -> 200 共 3 条，动作 ['created', 'parent_changed', 'activated']
+GET 列表 -> 200 共 4 个未删除标签
